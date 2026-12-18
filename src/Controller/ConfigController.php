@@ -13,6 +13,7 @@ use App\Service\HetznerDnsClient;
 use App\Service\HetznerZoneService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -89,7 +90,8 @@ class ConfigController extends AbstractController
                 $entityManager->persist($config);
                 $entityManager->flush();
 
-                if ($form->get('deleteAaaa')->isClicked()) {
+                $deleteAaaa = $form->get('deleteAaaa');
+                if ($deleteAaaa instanceof ClickableInterface && $deleteAaaa->isClicked()) {
                     try {
                         $dnsRecordSynchronizer->deleteAaaaRecord($config);
                         $entityManager->flush();
@@ -101,7 +103,8 @@ class ConfigController extends AbstractController
                     return $this->redirectToRoute('app_config');
                 }
 
-                if ($form->get('forceSync')->isClicked()) {
+                $forceSync = $form->get('forceSync');
+                if ($forceSync instanceof ClickableInterface && $forceSync->isClicked()) {
                     try {
                         $outcome = $dnsRecordSynchronizer->syncFromConfig($config, null, null, true);
                         $entityManager->flush();

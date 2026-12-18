@@ -1,12 +1,13 @@
 {
     "devDependencies": {
-        "@babel/core": "^7.17.0",
-        "@babel/preset-env": "^7.16.0",
-        "@symfony/webpack-encore": "^5.1.0",
-        "core-js": "^3.38.0",
-        "regenerator-runtime": "^0.13.9",
-        "webpack": "^5.72",
-        "webpack-cli": "^5.1.4"
+        "@babel/core": "8.1.7",
+        "@babel/preset-env": "8.1.5",
+        "@symfony/webpack-encore": "7.2.1",
+        "core-js": "3.51.0",
+        "regenerator-runtime": "0.14.1",
+        "webpack": "5.113.0",
+        "webpack-cli": "7.3.3",
+        "babel-plugin-polyfill-corejs3": "1.0.0"
     },
     "license": "MIT",
     "overrides": {
@@ -19,5 +20,9 @@
         "dev": "encore dev",
         "watch": "encore dev --watch",
         "build": "encore production --progress"
-    }
+    },
+    "engines": {
+        "node": ">=22.18.0"
+    },
+    "name": "dyndns"
 }

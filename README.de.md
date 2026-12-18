@@ -4,15 +4,17 @@
 
 Eigenes DynDNS-System für Fritzbox-Updates mit Hetzner DNS API.
 
+Der Produktionscontainer läuft als www-data. Vor dem ersten Start das Verzeichnis mit `sudo install -d -o 33 -g 33 -m 0750 var` anlegen. UID 33 benötigt Schreibrechte für vorhandene Daten, Logs und Cache.
+
 ## Stack
 
-- PHP 8.5 (im Docker-Container)
+- PHP 8.6 (im Docker-Container)
 - Symfony 8.2
 - SQLite (`/app/var/data/app.db`)
 - Doctrine ORM + Migrationen
 - Docker (HTTP intern, TLS extern über Reverse Proxy)
 - Frontend-Assets via `npm run build`
-- PHPUnit 13 (Tests in Docker mit PHP 8.5)
+- PHPUnit 13 (Tests in Docker mit PHP 8.6)
 
 ## Funktionen
 
@@ -47,7 +49,7 @@ Der Token muss aus der Hetzner Console stammen (Cloud API, DNS-Berechtigung), ni
 
 ## Lokale Installation (ohne Docker)
 
-Voraussetzung lokal für Frontend-Build: Node.js `>=20.10`.
+Voraussetzung lokal für Frontend-Build: Node.js `>=22.18.0`.
 
 ```bash
 composer install
@@ -216,13 +218,13 @@ Konfigurierbar:
 
 ## Tests
 
-Empfohlen (immer mit PHP 8.5 im Container):
+Empfohlen (immer mit PHP 8.6 im Container):
 
 ```bash
 docker compose -f docker-compose.test.yml run --build --rm dyndns-test
 ```
 
-Lokal (nur wenn dein Host ebenfalls PHP 8.5 nutzt):
+Lokal (nur wenn dein Host ebenfalls PHP 8.6 nutzt):
 
 ```bash
 php bin/phpunit
@@ -251,3 +253,9 @@ Abgedeckte Kernfälle:
 ## Lizenz
 
 MIT (siehe `LICENSE`).
+
+## Gitea Actions
+
+Bei Push, Pull Request, manuellem Start und täglich um 04:17 Uhr (Cron auf dem Gitea-Server) läuft `bash ops/ci.sh`. Das Skript baut den eingecheckten Stand mit Docker. Es benötigt außerdem Git, Bash und npm. Es prüft Composer, npm, Symfony, PHPStan (Stufe 3), PHPUnit und den Start des Produktionsimages mit einer temporären SQLite-Datenbank.
+
+Trivy zeigt hohe und kritische Schwachstellen an. Mit verfügbarer Korrektur blockieren sie den Lauf. Hohe und kritische Geheimnis- und Konfigurationsfunde blockieren ihn ebenfalls. Die Pipeline führt kein Deployment aus.

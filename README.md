@@ -4,15 +4,17 @@
 
 Custom DynDNS system for Fritzbox updates using the Hetzner DNS API.
 
+The production container runs as www-data. Before the first start, create the bind mount with `sudo install -d -o 33 -g 33 -m 0750 var`. Existing data, log and cache directories must be writable by UID 33.
+
 ## Stack
 
-- PHP 8.5 (inside Docker container)
+- PHP 8.6 (inside Docker container)
 - Symfony 8.2
 - SQLite (`/app/var/data/app.db`)
 - Doctrine ORM + migrations
 - Docker (HTTP internal, TLS external via reverse proxy)
 - Frontend assets via `npm run build`
-- PHPUnit 13 (tests in Docker with PHP 8.5)
+- PHPUnit 13 (tests in Docker with PHP 8.6)
 
 ## Features
 
@@ -47,7 +49,7 @@ The token must come from the Hetzner Console (Cloud API, DNS permissions), not f
 
 ## Local Setup (without Docker)
 
-Local requirement for frontend build: Node.js `>=20.10`.
+Local requirement for frontend build: Node.js `>=22.18.0`.
 
 ```bash
 composer install
@@ -216,13 +218,13 @@ Configurable:
 
 ## Tests
 
-Recommended (always with PHP 8.5 in container):
+Recommended (always with PHP 8.6 in container):
 
 ```bash
 docker compose -f docker-compose.test.yml run --build --rm dyndns-test
 ```
 
-Local (only if your host also uses PHP 8.5):
+Local (only if your host also uses PHP 8.6):
 
 ```bash
 php bin/phpunit
