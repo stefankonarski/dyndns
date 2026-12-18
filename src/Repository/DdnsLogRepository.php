@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\DdnsLog;
 use App\Enum\DdnsResult;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -41,10 +42,10 @@ class DdnsLogRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('l')
             ->orderBy('l.createdAt', 'DESC');
 
-        if (!empty($filters['from']) && $filters['from'] instanceof \DateTimeImmutable) {
+        if (isset($filters['from'])) {
             $qb->andWhere('l.createdAt >= :from')->setParameter('from', $filters['from']);
         }
-        if (!empty($filters['to']) && $filters['to'] instanceof \DateTimeImmutable) {
+        if (isset($filters['to'])) {
             $qb->andWhere('l.createdAt <= :to')->setParameter('to', $filters['to']);
         }
         if (!empty($filters['status'])) {
@@ -83,7 +84,7 @@ class DdnsLogRepository extends ServiceEntityRepository
             ->orderBy('l.createdAt', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 
     public function findLastSuccess(): ?DdnsLog
@@ -94,7 +95,7 @@ class DdnsLogRepository extends ServiceEntityRepository
             ->orderBy('l.createdAt', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 
     public function findLastFailure(): ?DdnsLog
@@ -105,7 +106,7 @@ class DdnsLogRepository extends ServiceEntityRepository
             ->orderBy('l.createdAt', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 
     public function deleteOlderThan(\DateTimeImmutable $cutoff): int

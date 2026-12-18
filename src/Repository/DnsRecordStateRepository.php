@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\DnsRecordState;
 use App\Enum\RecordType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -30,7 +31,7 @@ class DnsRecordStateRepository extends ServiceEntityRepository
             ->setParameter('recordType', $recordType)
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 }
 

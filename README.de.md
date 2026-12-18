@@ -256,6 +256,6 @@ MIT (siehe `LICENSE`).
 
 ## Gitea Actions
 
-Bei Push, Pull Request, manuellem Start und täglich um 04:17 Uhr (Cron auf dem Gitea-Server) läuft `bash ops/ci.sh`. Das Skript baut den eingecheckten Stand mit Docker. Es benötigt außerdem Git, Bash und npm. Es prüft Composer, npm, Symfony, PHPStan (Stufe 3), PHPUnit und den Start des Produktionsimages mit einer temporären SQLite-Datenbank.
+Bei Push, Pull Request, manuellem Start und täglich um 04:17 Uhr (Cron auf dem Gitea-Server) läuft `bash ops/ci.sh`. Das Skript baut den eingecheckten Stand mit Docker. Es benötigt außerdem Git, Bash und npm. Es prüft Composer, npm, Symfony, PHPStan (Stufe 10), PHPUnit und den Start des Produktionsimages mit einer temporären SQLite-Datenbank.
 
 Trivy zeigt hohe und kritische Schwachstellen an. Mit verfügbarer Korrektur blockieren sie den Lauf. Hohe und kritische Geheimnis- und Konfigurationsfunde blockieren ihn ebenfalls. Die Pipeline führt kein Deployment aus.

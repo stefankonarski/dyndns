@@ -27,7 +27,13 @@ class CleanupDdnsLogsCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $days = max(1, (int) $input->getOption('days'));
+        $days = filter_var($input->getOption('days'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (false === $days) {
+            $output->writeln('<error>--days muss eine positive ganze Zahl sein.</error>');
+
+            return Command::INVALID;
+        }
+
         $cutoff = new \DateTimeImmutable(sprintf('-%d days', $days));
         $deleted = $this->ddnsLogRepository->deleteOlderThan($cutoff);
 

@@ -164,9 +164,7 @@ class DnsRecordSynchronizer
                 $logEntry,
             );
             $this->aggregateActionOutcome($action, $messages, $hetznerCalled, $created, $updated, $deleted);
-            if (null === $recordTypeForLog || 'A' !== $recordTypeForLog) {
-                $recordTypeForLog = 'AAAA';
-            }
+            $recordTypeForLog ??= 'AAAA';
         }
 
         return new SyncOutcome(
@@ -295,8 +293,8 @@ class DnsRecordSynchronizer
     {
         $normalizedName = rtrim(mb_strtolower($recordName), '.');
         foreach ($existingRecords as $record) {
-            $type = strtoupper((string) ($record['type'] ?? ''));
-            $name = rtrim(mb_strtolower((string) ($record['name'] ?? '')), '.');
+            $type = strtoupper($record['type']);
+            $name = rtrim(mb_strtolower($record['name']), '.');
             if ($type === $recordType->value && $name === $normalizedName) {
                 return $record;
             }

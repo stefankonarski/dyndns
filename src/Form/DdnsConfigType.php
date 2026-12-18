@@ -33,8 +33,8 @@ class DdnsConfigType extends AbstractType
                 'label' => 'Domain (Hetzner Zone)',
                 'mapped' => false,
                 'required' => true,
-                'choices' => $options['zone_choices'],
-                'data' => $options['current_zone'],
+                'choices' => $options['zone_choices'] ?? [],
+                'data' => $options['current_zone'] ?? null,
                 'placeholder' => 'Bitte Zone auswählen',
                 'constraints' => [
                     new NotBlank(message: 'Bitte eine Domain aus den Hetzner-Zonen auswählen.'),

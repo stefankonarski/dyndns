@@ -14,8 +14,9 @@ final class AdminCredentialInput
      */
     public static function parseAndValidate(InputInterface $input, OutputInterface $output): ?array
     {
-        $email = mb_strtolower(trim((string) $input->getArgument('email')));
-        $password = (string) $input->getArgument('password');
+        $email = $input->getArgument('email');
+        $email = is_string($email) ? mb_strtolower(trim($email)) : '';
+        $password = $input->getArgument('password');
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $output->writeln('<error>Ungültige E-Mail-Adresse.</error>');
@@ -23,7 +24,7 @@ final class AdminCredentialInput
             return null;
         }
 
-        if (mb_strlen($password) < 12) {
+        if (!is_string($password) || mb_strlen($password) < 12) {
             $output->writeln('<error>Passwort muss mindestens 12 Zeichen lang sein.</error>');
 
             return null;

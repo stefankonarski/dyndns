@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\IpHistory;
 use App\Enum\RecordType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -28,7 +29,7 @@ class IpHistoryRepository extends ServiceEntityRepository
             ->orderBy('h.validFrom', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 
     public function findValidAt(RecordType $recordType, \DateTimeImmutable $timestamp): ?IpHistory
@@ -42,7 +43,7 @@ class IpHistoryRepository extends ServiceEntityRepository
             ->orderBy('h.validFrom', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
-            ->getOneOrNullResult();
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_OBJECT);
     }
 
     /**

@@ -64,12 +64,17 @@ class ConfigController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
-            $zoneSelection = (string) $form->get('zoneSelection')->getData();
+            $zoneSelection = $form->get('zoneSelection')->getData();
+            $zoneSelection = is_string($zoneSelection) ? $zoneSelection : '';
             if (!in_array($zoneSelection, array_values($zoneChoices), true)) {
                 $form->get('zoneSelection')->addError(new FormError('Ungültige Zone ausgewählt.'));
             }
 
-            $password = (string) $form->get('fritzboxPassword')->getData();
+            $password = $form->get('fritzboxPassword')->getData() ?? '';
+            if (!is_string($password)) {
+                $form->get('fritzboxPassword')->addError(new FormError('Ungültiges Passwort.'));
+                $password = '';
+            }
             if ('' !== $password && mb_strlen($password) < 10) {
                 $form->get('fritzboxPassword')->addError(new FormError('DynDNS-Passwort muss mindestens 10 Zeichen haben.'));
             }

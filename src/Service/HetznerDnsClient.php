@@ -55,12 +55,16 @@ class HetznerDnsClient
             if (!is_array($zone)) {
                 continue;
             }
-            $id = (string) ($zone['id'] ?? '');
-            $name = mb_strtolower(trim((string) ($zone['name'] ?? '')));
+            $id = $zone['id'] ?? null;
+            if (!is_int($id) && !is_string($id)) {
+                continue;
+            }
+            $id = (string) $id;
+            $name = mb_strtolower(self::text($zone['name'] ?? null));
             if ('' === $id || '' === $name) {
                 continue;
             }
-            $ttl = max(60, (int) ($zone['ttl'] ?? 3600));
+            $ttl = self::zoneTtl($zone['ttl'] ?? null);
             $this->zoneCache[$id] = ['name' => $name, 'ttl' => $ttl];
             $result[] = ['id' => $id, 'name' => $name];
         }
@@ -92,8 +96,8 @@ class HetznerDnsClient
             if (!is_array($rrset)) {
                 continue;
             }
-            $rrName = mb_strtolower(trim((string) ($rrset['name'] ?? '')));
-            $rrType = strtoupper(trim((string) ($rrset['type'] ?? '')));
+            $rrName = mb_strtolower(self::text($rrset['name'] ?? null));
+            $rrType = strtoupper(self::text($rrset['type'] ?? null));
             if ('' === $rrName || '' === $rrType) {
                 continue;
             }
@@ -110,7 +114,7 @@ class HetznerDnsClient
                 if (!is_array($record)) {
                     continue;
                 }
-                $value = trim((string) ($record['value'] ?? ''));
+                $value = self::text($record['value'] ?? null);
                 if ('' === $value) {
                     continue;
                 }
@@ -206,8 +210,22 @@ class HetznerDnsClient
         );
     }
 
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? trim($value) : '';
+    }
+
+    private static function zoneTtl(mixed $value): int
+    {
+        if (is_int($value) || (is_string($value) && ctype_digit($value))) {
+            return max(60, (int) $value);
+        }
+
+        return 3600;
+    }
+
     /**
-     * @param array<string, mixed> $options
+     * @param array{query?: array<string, string>, json?: array<string, mixed>} $options
      *
      * @return array<string, mixed>
      */
@@ -217,10 +235,10 @@ class HetznerDnsClient
             throw new HetznerDnsException('Hetzner DNS Token fehlt.');
         }
 
-        $options['headers'] = array_merge($options['headers'] ?? [], [
+        $options['headers'] = [
             'Authorization' => 'Bearer '.(string) $this->apiToken,
             'Accept' => 'application/json',
-        ]);
+        ];
 
         try {
             $response = $this->httpClient->request($method, self::BASE_URL.$path, $options);
@@ -234,17 +252,21 @@ class HetznerDnsClient
 
         if ($statusCode >= 400) {
             $message = 'Hetzner DNS API Fehler (HTTP '.$statusCode.').';
-            if (is_array($payload) && isset($payload['error']['message']) && is_string($payload['error']['message'])) {
+            if (is_array($payload['error'] ?? null) && is_string($payload['error']['message'] ?? null)) {
                 $message = 'Hetzner DNS API Fehler: '.$payload['error']['message'];
             }
             throw new HetznerDnsException($message);
         }
 
-        if (!is_array($payload)) {
-            throw new HetznerDnsException('Ungültige Antwort von Hetzner DNS API.');
+        $result = [];
+        foreach ($payload as $key => $value) {
+            if (!is_string($key)) {
+                throw new HetznerDnsException('Ungültige Antwort von Hetzner DNS API.');
+            }
+            $result[$key] = $value;
         }
 
-        return $payload;
+        return $result;
     }
 
     /**
@@ -264,12 +286,12 @@ class HetznerDnsClient
             throw new HetznerDnsException('Unerwartete Antwort beim Laden der Zone.');
         }
 
-        $name = mb_strtolower(trim((string) ($zone['name'] ?? '')));
+        $name = mb_strtolower(self::text($zone['name'] ?? null));
         if ('' === $name) {
             throw new HetznerDnsException('Zone-Name konnte nicht ermittelt werden.');
         }
 
-        $ttl = max(60, (int) ($zone['ttl'] ?? 3600));
+        $ttl = self::zoneTtl($zone['ttl'] ?? null);
         $meta = ['name' => $name, 'ttl' => $ttl];
         $this->zoneCache[$zoneId] = $meta;
 

@@ -1,0 +1,9 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+
+parameters:
+    level: 10
+    paths:
+        - src
+    doctrine:
+        objectManagerLoader: tests/phpstan-doctrine.php

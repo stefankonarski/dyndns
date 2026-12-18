@@ -28,7 +28,7 @@ docker run --rm -e APP_SECRET=test-secret -e HETZNER_DNS_API_TOKEN=test-token \
     php bin/console lint:container
     php bin/console lint:yaml config
     php bin/console lint:twig templates
-    vendor/bin/phpstan analyse src --level=3 --no-progress
+    vendor/bin/phpstan analyse --level=10 --memory-limit=512M --no-progress
     php bin/phpunit
 '
 git archive HEAD | docker build --build-arg SECURITY_REFRESH="$(date -u +%F)" -t "$app" -

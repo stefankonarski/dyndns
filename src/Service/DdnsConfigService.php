@@ -21,7 +21,6 @@ class DdnsConfigService
     public function getOrCreate(): DdnsConfig
     {
         $repo = $this->entityManager->getRepository(DdnsConfig::class);
-        \assert($repo instanceof \App\Repository\DdnsConfigRepository);
         $config = $repo->getSingleton();
 
         if (null === $config) {
@@ -78,14 +77,14 @@ class DdnsConfigService
             ),
         ]);
         foreach ($subdomainViolations as $violation) {
-            $errors[] = $violation->getMessage();
+            $errors[] = (string) $violation->getMessage();
         }
 
         $ttlViolations = $this->validator->validate($config->getTtl(), [
             new Assert\Range(min: 60, max: 86400, notInRangeMessage: 'TTL muss zwischen 60 und 86400 liegen.'),
         ]);
         foreach ($ttlViolations as $violation) {
-            $errors[] = $violation->getMessage();
+            $errors[] = (string) $violation->getMessage();
         }
 
         return array_values(array_unique($errors));

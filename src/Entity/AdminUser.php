@@ -79,6 +79,10 @@ class AdminUser implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
+        if ('' === $this->email) {
+            throw new \LogicException('Für die Anmeldung fehlt die E-Mail-Adresse.');
+        }
+
         return $this->email;
     }
 

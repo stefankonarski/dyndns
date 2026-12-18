@@ -24,7 +24,8 @@ class DdnsLogger
         $log->setRequestedDomain($request->query->get('domain'));
         $log->setIpaddr($request->query->get('ipaddr') ?? $request->query->get('ipv4'));
         $log->setConfiguredIpv6($request->query->get('ipv6') ?? $request->query->get('ip6addr'));
-        $log->setClientIp($request->getClientIp() ?? $request->server->get('REMOTE_ADDR'));
+        $clientIp = $request->getClientIp() ?? $request->server->get('REMOTE_ADDR');
+        $log->setClientIp(is_string($clientIp) ? $clientIp : null);
         $log->setUserAgent($request->headers->get('User-Agent'));
 
         return $log;
