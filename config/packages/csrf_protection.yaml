@@ -1,0 +1,3 @@
+# Keep session-backed tokens for the existing login form.
+framework:
+    csrf_protection: true

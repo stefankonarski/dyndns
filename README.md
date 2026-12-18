@@ -7,7 +7,7 @@ Custom DynDNS system for Fritzbox updates using the Hetzner DNS API.
 ## Stack
 
 - PHP 8.5 (inside Docker container)
-- Symfony 8.0
+- Symfony 8.2
 - SQLite (`/app/var/data/app.db`)
 - Doctrine ORM + migrations
 - Docker (HTTP internal, TLS external via reverse proxy)
