@@ -21,3 +21,6 @@ yarn-error.log
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 /config/schema.json
+
+# Local source export
+/IMPLEMENTATION_FILES_DUMP.txt

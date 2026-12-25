@@ -31,21 +31,18 @@ class DdnsUpdateService
     public function handle(Request $request): DdnsUpdateResponse
     {
         $startedAt = microtime(true);
+        $rateLimit = $this->ddnsRateLimiter->create($request->getClientIp() ?? 'unknown')->consume();
+        if (!$rateLimit->isAccepted()) {
+            // Keep rejected traffic out of SQLite as well as the DNS client.
+            return new DdnsUpdateResponse(429, DdnsResult::ValidationFailed, '911 rate_limited');
+        }
+
         $config = $this->ddnsConfigService->getOrCreate();
         $log = $this->ddnsLogger->newEntryFromRequest($request);
         $log->setNormalizedRecordName($this->ddnsConfigService->normalizeRecordName($config));
 
         $response = null;
         try {
-            $rateLimit = $this->ddnsRateLimiter->create($this->buildRateLimitKey($request))->consume(1);
-            if (!$rateLimit->isAccepted()) {
-                $log->setResult(DdnsResult::ValidationFailed);
-                $log->setMessage('Rate limit überschritten.');
-                $response = new DdnsUpdateResponse(429, DdnsResult::ValidationFailed, '911 rate_limited');
-
-                return $response;
-            }
-
             $username = $request->query->get('username');
             $password = $request->query->get('password') ?? $request->query->get('pass');
             $domain = mb_strtolower(trim((string) $request->query->get('domain')));
@@ -145,14 +142,6 @@ class DdnsUpdateService
             }
             $this->ddnsLogger->save($log);
         }
-    }
-
-    private function buildRateLimitKey(Request $request): string
-    {
-        $clientIp = $request->getClientIp() ?? 'unknown';
-        $username = (string) $request->query->get('username');
-
-        return sha1($clientIp.'|'.$username);
     }
 
     private function buildLockKey(\App\Entity\DdnsConfig $config): string

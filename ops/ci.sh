@@ -33,7 +33,7 @@ docker run --rm -e APP_SECRET=test-secret -e HETZNER_DNS_API_TOKEN=test-token \
 '
 git archive HEAD | docker build --build-arg SECURITY_REFRESH="$(date -u +%F)" -t "$app" -
 echo "Testing the production image with disposable SQLite storage"
-docker run -d --name "$prefix" -e APP_ENV=prod -e APP_SECRET=test-secret \
+docker run -d --cap-drop ALL --security-opt no-new-privileges --name "$prefix" -e APP_ENV=prod -e APP_SECRET=test-secret \
     -e HETZNER_DNS_API_TOKEN=test-token -e DATABASE_URL=sqlite:////app/var/data/app.db "$app"
 for attempt in {1..30}; do
     if docker exec "$prefix" php -r 'exit(@file_get_contents("http://127.0.0.1/login") ? 0 : 1);'; then
@@ -42,13 +42,19 @@ for attempt in {1..30}; do
     sleep 1
 done
 docker logs "$prefix" --tail 15
+docker exec "$prefix" php bin/console doctrine:schema:validate
 docker exec "$prefix" php -r '
     $login = file_get_contents("http://127.0.0.1/login");
     if (!str_contains($login, "_csrf_token")) exit(1);
     $ctx = stream_context_create(["http" => ["ignore_errors" => true]]);
-    $reply = file_get_contents("http://127.0.0.1/update", false, $ctx);
+    $reply = file_get_contents("http://127.0.0.1/update?password=ci-log-marker", false, $ctx);
     if ($reply !== "badauth" || !str_contains(http_get_last_response_headers()[0], " 401 ")) exit(1);
 '
+access_log=$(docker logs "$prefix" 2>&1)
+if [[ "$access_log" != *"GET /update HTTP/"* || "$access_log" == *ci-log-marker* ]]; then
+    echo "Missing or unsafe /update access log" >&2
+    exit 1
+fi
 echo "Scanning the production image"
 docker save "$app" | docker run --rm -i -v "$cache" --entrypoint sh "$trivy" -ec '
     cat > /tmp/app.tar

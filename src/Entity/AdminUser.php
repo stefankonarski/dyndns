@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\LoginMethod;
 use App\Repository\AdminUserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -38,6 +39,56 @@ class AdminUser implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $updatedAt;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $totpSecret = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $totpStep = null;
+
+    #[ORM\Column(options: ['default' => 0])]
+    private int $securityVersion = 0;
+
+    #[ORM\Column(length: 16, enumType: LoginMethod::class, options: ['default' => 'both'])]
+    private LoginMethod $loginMethod = LoginMethod::Both;
+
+    public function getLoginMethod(): LoginMethod
+    {
+        return $this->loginMethod;
+    }
+
+    public function setLoginMethod(LoginMethod $method): void
+    {
+        $this->loginMethod = $method;
+        $this->invalidateOtherSessions();
+    }
+
+    public function getTotpSecret(): ?string
+    {
+        return $this->totpSecret;
+    }
+
+    public function getTotpStep(): ?int
+    {
+        return $this->totpStep;
+    }
+
+    public function configureTotp(?string $encryptedSecret, ?int $step): void
+    {
+        $this->totpSecret = $encryptedSecret;
+        $this->totpStep = $step;
+        ++$this->securityVersion;
+    }
+
+    public function getSecurityVersion(): int
+    {
+        return $this->securityVersion;
+    }
+
+    public function invalidateOtherSessions(): void
+    {
+        ++$this->securityVersion;
+    }
 
     public function __construct()
     {

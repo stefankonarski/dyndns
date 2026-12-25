@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Security\AccountActivity;
 use App\Repository\AdminUserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -17,6 +18,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class ChangeAdminPasswordCommand extends Command
 {
     public function __construct(
+        private readonly AccountActivity $activity,
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly AdminUserRepository $adminUserRepository,
@@ -28,7 +30,7 @@ class ChangeAdminPasswordCommand extends Command
     {
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Admin-E-Mail')
-            ->addArgument('password', InputArgument::REQUIRED, 'Neues Admin-Passwort (mindestens 12 Zeichen)');
+            ->addArgument('password', InputArgument::OPTIONAL, 'Neues Admin-Passwort (mindestens 12 Zeichen)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -49,7 +51,12 @@ class ChangeAdminPasswordCommand extends Command
         }
 
         $user->setPasswordHash($this->passwordHasher->hashPassword($user, $password));
-        $this->entityManager->flush();
+        $this->entityManager->wrapInTransaction(function () use ($user): void {
+            $this->activity->guardVersion($user, $user->getSecurityVersion());
+            $user->invalidateOtherSessions();
+            $this->activity->endOthers($user);
+            $this->activity->log($user, 'Admin-Passwort über Konsole geändert', true);
+        });
 
         $output->writeln('<info>Admin-Passwort wurde aktualisiert.</info>');
 

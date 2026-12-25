@@ -7,9 +7,14 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "ext-simplexml": "*",
+        "ext-sodium": "*",
         "doctrine/doctrine-bundle": "^3.4.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.8",
+        "endroid/qr-code": "^6",
+        "scheb/2fa-bundle": "^8.11",
+        "spomky-labs/otphp": "^11.6.1",
         "symfony/asset": "8.2.*",
         "symfony/console": "8.2.*",
         "symfony/dotenv": "8.2.*",
@@ -25,7 +30,8 @@
         "symfony/twig-bundle": "8.2.*",
         "symfony/validator": "8.2.*",
         "symfony/webpack-encore-bundle": "^2.4.3",
-        "symfony/yaml": "8.2.*"
+        "symfony/yaml": "8.2.*",
+        "web-auth/webauthn-lib": "^5.4"
     },
     "config": {
         "allow-plugins": {
@@ -80,9 +86,9 @@
         }
     },
     "require-dev": {
-        "phpstan/phpstan": "^2",
-        "phpstan/phpstan-doctrine": "^2",
-        "phpunit/phpunit": "^13.5.4",
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-doctrine": "^2.1.10",
+        "phpunit/phpunit": "^13.5.6",
         "symfony/browser-kit": "8.2.*",
         "symfony/css-selector": "8.2.*",
         "symfony/maker-bundle": "^1.68"

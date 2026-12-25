@@ -6,6 +6,8 @@ namespace App\Command;
 
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\Question;
+use Symfony\Component\Console\Style\SymfonyStyle;
 
 final class AdminCredentialInput
 {
@@ -22,6 +24,14 @@ final class AdminCredentialInput
             $output->writeln('<error>Ungültige E-Mail-Adresse.</error>');
 
             return null;
+        }
+
+        if (null === $password && $input->isInteractive()) {
+            $question = (new Question('Admin-Passwort'))
+                ->setHidden(true)
+                ->setHiddenFallback(false)
+                ->setTrimmable(false);
+            $password = (new SymfonyStyle($input, $output))->askQuestion($question);
         }
 
         if (!is_string($password) || mb_strlen($password) < 12) {

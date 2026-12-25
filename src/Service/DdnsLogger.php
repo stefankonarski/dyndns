@@ -45,8 +45,7 @@ class DdnsLogger
             return $message;
         }
 
-        $message = preg_replace('/password=[^&\s]+/i', 'password=***', $message) ?? $message;
-        $message = preg_replace('/token=[^&\s]+/i', 'token=***', $message) ?? $message;
+        $message = preg_replace('/(password|pass|token)=[^&\s]+/i', '$1=***', $message) ?? $message;
 
         return trim($message);
     }

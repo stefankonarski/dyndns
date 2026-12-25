@@ -9,3 +9,7 @@ public/build
 .env.local
 .env.*.local
 phpunit.xml
+.env.local.php
+config/secrets/*/*.decrypt.private.php
+.phpunit.cache
+IMPLEMENTATION_FILES_DUMP.txt

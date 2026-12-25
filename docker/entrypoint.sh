@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 027
 
 mkdir -p /app/var/data /app/var/log /app/var/cache
 

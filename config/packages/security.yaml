@@ -17,19 +17,29 @@ security:
         main:
             lazy: true
             provider: admin_users
+            entry_point: form_login
+            custom_authenticators: [App\Security\PasskeyAuthenticator]
             form_login:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
                 default_target_path: app_dashboard
+            two_factor:
+                auth_form_path: 2fa_login
+                check_path: 2fa_login_check
+                default_target_path: app_dashboard
+                enable_csrf: true
+                time_limit: 300
             login_throttling:
                 max_attempts: 5
             logout:
+                enable_csrf: true
                 path: app_logout
                 target: app_login
 
     access_control:
         - { path: ^/update$, roles: PUBLIC_ACCESS }
+        - { path: ^/login/code$, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }

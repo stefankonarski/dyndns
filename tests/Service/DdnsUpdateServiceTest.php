@@ -52,6 +52,21 @@ class DdnsUpdateServiceTest extends TestCase
         self::assertStringStartsWith('good', $response->getMessage());
     }
 
+    public function testLimitIsPerClientAndRejectedRequestsDoNotWriteToSqlite(): void
+    {
+        $sync = $this->createMock(DnsRecordSynchronizer::class);
+        $sync->expects(self::never())->method('syncForFritzbox');
+        [$service, $logger] = $this->createService(new DdnsConfig(), $sync, 1);
+        $logger->expects(self::exactly(2))->method('save');
+
+        $first = new Request(['username' => 'first'], server: ['REMOTE_ADDR' => '192.0.2.1']);
+        $second = new Request(['username' => 'second'], server: ['REMOTE_ADDR' => '192.0.2.1']);
+        $other = new Request(['username' => 'first'], server: ['REMOTE_ADDR' => '192.0.2.2']);
+        self::assertSame(401, $service->handle($first)->getHttpStatus());
+        self::assertSame(429, $service->handle($second)->getHttpStatus());
+        self::assertSame(401, $service->handle($other)->getHttpStatus());
+    }
+
     public function testAuthFailed(): void
     {
         $config = $this->createBaseConfig();
@@ -309,7 +324,7 @@ class DdnsUpdateServiceTest extends TestCase
     /**
      * @return array{0: DdnsUpdateService, 1: DdnsLogger&MockObject}
      */
-    private function createService(DdnsConfig $config, DnsRecordSynchronizer $sync): array
+    private function createService(DdnsConfig $config, DnsRecordSynchronizer $sync, int $limit = 1000): array
     {
         $ddnsConfigService = $this->createMock(DdnsConfigService::class);
         $ddnsConfigService->method('getOrCreate')->willReturn($config);
@@ -325,7 +340,7 @@ class DdnsUpdateServiceTest extends TestCase
             $sync,
             $logger,
             new LockFactory(new FlockStore(sys_get_temp_dir())),
-            $this->createRateLimiterFactory(),
+            $this->createRateLimiterFactory($limit),
         );
 
         return [$service, $logger];
@@ -347,13 +362,13 @@ class DdnsUpdateServiceTest extends TestCase
         return $config;
     }
 
-    private function createRateLimiterFactory(): RateLimiterFactory
+    private function createRateLimiterFactory(int $limit = 1000): RateLimiterFactory
     {
         return new RateLimiterFactory([
             'id' => 'ddns_update',
             'policy' => 'token_bucket',
-            'limit' => 1000,
-            'rate' => ['interval' => '1 minute', 'amount' => 1000],
+            'limit' => $limit,
+            'rate' => ['interval' => '1 minute', 'amount' => $limit],
         ], new InMemoryStorage());
     }
 }

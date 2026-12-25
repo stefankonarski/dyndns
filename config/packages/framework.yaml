@@ -2,9 +2,10 @@
 framework:
     secret: '%env(APP_SECRET)%'
     trusted_proxies: '%env(TRUSTED_PROXIES)%'
-    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-prefix']
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
 
-    session: true
+    session:
+        gc_maxlifetime: 1800
 
     rate_limiter:
         ddns_update:
@@ -13,7 +14,11 @@ framework:
             rate:
                 interval: '1 minute'
                 amount: 30
-        admin_login:
+        recovery:
+            policy: sliding_window
+            limit: 5
+            interval: '5 minutes'
+        admin_security:
             policy: sliding_window
             limit: 5
             interval: '1 minute'

@@ -29,7 +29,7 @@ class CreateAdminUserCommand extends Command
     {
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Admin-E-Mail')
-            ->addArgument('password', InputArgument::REQUIRED, 'Admin-Passwort (mindestens 12 Zeichen)');
+            ->addArgument('password', InputArgument::OPTIONAL, 'Admin-Passwort (mindestens 12 Zeichen)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

@@ -13,17 +13,12 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
-set -a
-# shellcheck disable=SC1090
-. "$ENV_FILE"
-set +a
-
-if ! docker compose ps --status running --services | grep -qx 'dyndns'; then
+if ! docker compose --env-file "$ENV_FILE" ps --status running --services | grep -qx 'dyndns'; then
   echo "Service 'dyndns' is not running; skipped DB log cleanup." >&2
   exit 1
 fi
 
-docker compose exec -T dyndns php bin/console app:cleanup-ddns-logs --days="$LOG_RETENTION_DAYS" --env=prod --no-interaction
+docker compose --env-file "$ENV_FILE" exec -T dyndns php bin/console app:cleanup-ddns-logs --days="$LOG_RETENTION_DAYS" --env=prod --no-interaction
 
 if command -v logrotate >/dev/null 2>&1; then
   mkdir -p "$PROJECT_DIR/var/log"

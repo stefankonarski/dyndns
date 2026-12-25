@@ -89,13 +89,21 @@ a:hover {
     gap: 0.6rem;
 }
 
-.topnav a {
+.topnav button {
+    background: transparent;
+    color: #93c5fd;
+    cursor: pointer;
+}
+
+.topnav a,
+.topnav button {
     padding: 0.45rem 0.7rem;
     border-radius: 10px;
     border: 1px solid transparent;
 }
 
-.topnav a:hover {
+.topnav a:hover,
+.topnav button:hover {
     border-color: var(--line);
     background: rgba(24, 37, 63, 0.8);
     text-decoration: none;
@@ -342,4 +350,28 @@ textarea:focus {
         overflow-x: auto;
         white-space: nowrap;
     }
+}
+
+.security-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+}
+.security-grid .panel { overflow-wrap: anywhere; }
+.security-grid summary { cursor: pointer; color: #93c5fd; }
+.security-grid details, .security-grid form, .cancel-login, [data-passkey] { margin-top: 1rem; }
+.security-grid label input { margin-top: 0.35rem; }
+.totp-qr { display: block; max-width: 100%; margin: 1rem auto; border-radius: 0.5rem; }
+[data-passkey] [role=alert] { color: var(--warning); }
+
+.panel summary { cursor: pointer; color: #93c5fd; }
+.panel input[type="checkbox"] { width: auto; }
+.panel details .form-grid, .session-row { margin-top: 1rem; }
+.session-row { padding-block: .75rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.recovery-sheet { max-width: 46rem; margin-inline: auto; }
+.recovery-sheet li { margin-block: .85rem; overflow-wrap: anywhere; }
+.recovery-sheet code { font-size: clamp(.82rem, 2vw, 1.15rem); }
+@media print {
+    .topbar, .screen-only, .flash { display: none !important; }
+    body, .page, .recovery-sheet, .recovery-sheet code { background: white; color: black; box-shadow: none; border: 0; padding: 0; }
+    .recovery-sheet li { break-inside: avoid; }
 }

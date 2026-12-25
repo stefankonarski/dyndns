@@ -11,16 +11,30 @@
             <div class="flash flash-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}
 
-        <form method="post" class="form-grid">
-            <label for="username">E-Mail</label>
-            <input id="username" name="_username" type="email" value="{{ last_username }}" autocomplete="email" required>
+        {% if showPassword %}
+            <form method="post" class="form-grid">
+                <label for="username">E-Mail</label>
+                <input id="username" name="_username" type="email" value="{{ last_username }}" autocomplete="email" required>
 
-            <label for="password">Passwort</label>
-            <input id="password" name="_password" type="password" autocomplete="current-password" required>
+                <label for="password">Passwort</label>
+                <input id="password" name="_password" type="password" autocomplete="current-password" required>
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <button class="btn btn-primary" type="submit">Anmelden</button>
-        </form>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn btn-primary" type="submit">Anmelden</button>
+            </form>
+        {% endif %}
+        {% if showPasskey %}
+            <form class="form-grid" method="post" action="{{ path('app_passkey_login') }}" data-passkey="get" data-options="{{ path('app_passkey_options') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <input type="hidden" name="credential">
+                <button type="submit" class="btn">Mit Passkey anmelden</button>
+                <span role="alert"></span>
+            </form>
+        {% endif %}
+        {% if not showPassword and not showPasskey %}
+            <p>Für diese Domain ist keine Anmeldemethode verfügbar. Öffne die Domain, auf der du den Passkey eingerichtet hast.</p>
+        {% endif %}
+        <p><a href="{{ path('app_recovery') }}">Konto wiederherstellen</a></p>
     </section>
 {% endblock %}
 

@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}App-Code bestätigen{% endblock %}
+
+{% block body %}
+    <section class="panel panel-narrow">
+        <h1>Anmeldung bestätigen</h1>
+        <p class="muted">Gib den aktuellen sechsstelligen Code aus deiner Authenticator-App ein.</p>
+        {% if authenticationError %}
+            <p class="flash flash-error" role="alert">Anmeldung nicht bestätigt. Verwende einen neuen Code oder versuche es später erneut.</p>
+        {% endif %}
+        <form class="form-grid" action="{{ path('2fa_login_check') }}" method="post">
+            <label for="otp">App-Code</label>
+            <input id="otp" name="{{ authCodeParameterName }}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus required>
+            <input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">
+            <button type="submit" class="btn btn-primary">Bestätigen</button>
+        </form>
+        <form method="post" class="cancel-login" action="{{ path('app_logout') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button class="btn" type="submit">Anmeldung abbrechen</button>
+        </form>
+    </section>
+{% endblock %}

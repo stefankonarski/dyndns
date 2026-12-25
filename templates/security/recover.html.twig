@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Konto wiederherstellen · DynDNS{% endblock %}
+{% macro code() %}
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <label>Wiederherstellungscode
+        <input name="code" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="64" required>
+    </label>
+{% endmacro %}
+{% block body %}
+    <section class="panel panel-narrow">
+        <h1>Konto wiederherstellen</h1>
+        <p>Ein gültiger Code wird sofort verbraucht und beendet alle Sitzungen. Du hast dann zehn Minuten für die Neueinrichtung. Die Anmeldemethode bleibt erhalten.</p>
+        {% if passkey %}
+            <h2>App verloren</h2>
+            <form class="form-grid" method="post" data-passkey="get" data-options="{{ path('app_passkey_options') }}">
+                {{ _self.code() }}
+                <input type="hidden" name="credential">
+                <button type="submit" class="btn btn-primary">Mit Passkey wiederherstellen</button>
+                <span role="alert"></span>
+            </form>
+            <h2>Mit Passwort</h2>
+        {% endif %}
+        <p>Auch bei „Nur Passkey“ kannst du hier dein Passwort verwenden. Dann ist ein neuer Passkey erforderlich. Eine aktive Authenticator-App wird immer neu eingerichtet.</p>
+        <form class="form-grid" method="post">
+            <label>E-Mail <input type="email" name="email" autocomplete="username" required></label>
+            <label>Passwort <input type="password" name="password" autocomplete="current-password" required></label>
+            {{ _self.code() }}
+            <label><input type="checkbox" name="replace_key" value="1"> Verlorene Passkeys ebenfalls ersetzen</label>
+            <button type="submit" class="btn btn-primary">Mit Passwort wiederherstellen</button>
+        </form>
+        <p><a href="{{ path('app_login') }}">Zur Anmeldung</a></p>
+    </section>
+{% endblock %}

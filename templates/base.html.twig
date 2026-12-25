@@ -13,7 +13,7 @@
     {% endblock %}
 </head>
 <body>
-{% if app.user %}
+{% if is_granted('ROLE_ADMIN') %}
     <header class="topbar">
         <a class="brand" href="{{ path('app_dashboard') }}" title="Zum Dashboard">
             <span class="brand-mark">DDNS</span>
@@ -22,9 +22,13 @@
         <nav class="topnav">
             <a href="{{ path('app_dashboard') }}">Dashboard</a>
             <a href="{{ path('app_config') }}">Konfiguration</a>
+            <a href="{{ path('app_account') }}">Sicherheit</a>
             <a href="{{ path('app_logs') }}">Logs</a>
             <a href="{{ path('app_history') }}">Historie</a>
-            <a href="{{ path('app_logout') }}">Logout</a>
+            <form method="post" action="{{ path('app_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button type="submit">Logout</button>
+            </form>
         </nav>
     </header>
 {% endif %}

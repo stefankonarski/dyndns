@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}Zugang neu einrichten · DynDNS{% endblock %}
+{% block body %}
+    <section class="panel panel-narrow">
+        <h1>Zugang neu einrichten</h1>
+        <p>Der Einmalcode ist verbraucht. Erst beim Abschluss werden die bisherigen Anmeldeverfahren ersetzt.</p>
+        <form class="form-grid" method="post" {% if key %}data-passkey="create" data-options="{{ path('app_recovery_options') }}"{% endif %}>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('recovery_setup') }}">
+            {% if qr %}
+                <p>Scanne den QR-Code mit deiner neuen Authenticator-App und bestätige den ersten Code.</p>
+                <img class="totp-qr" src="{{ qr }}" alt="QR-Code für die neue App">
+                <details><summary>Schlüssel manuell eingeben</summary><code id="totp-secret">{{ secret }}</code></details>
+                <label>Neuer App-Code <input name="_otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            {% endif %}
+            {% if key %}
+                <input type="hidden" name="credential">
+                <label>Name des neuen Passkeys <input name="label" maxlength="60" placeholder="z. B. Sicherheitsschlüssel"></label>
+                <label><input type="checkbox" name="confirm_keys" value="1" required> Alle bisherigen Passkeys auf allen Domains widerrufen und durch einen neuen für {{ app.request.host }} ersetzen.</label>
+            {% endif %}
+            <button class="btn btn-primary" type="submit">{{ key ? 'Passkey erstellen und abschließen' : 'Neue App bestätigen' }}</button>
+            <span role="alert"></span>
+        </form>
+        <form class="cancel-login" method="post">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('recovery_setup') }}">
+            <button class="btn" name="cancel" value="1">Abbrechen</button>
+        </form>
+    </section>
+{% endblock %}

@@ -19,12 +19,13 @@ class DdnsLoggerTest extends TestCase
 
         $logger = new DdnsLogger($entityManager);
         $log = new DdnsLog();
-        $log->setMessage('Auth failed password=secret123 token=abc123');
+        $log->setMessage('Auth failed password=secret123 token=abc123&pass=legacy123');
 
         $logger->save($log);
 
         self::assertStringNotContainsString('secret123', (string) $log->getMessage());
         self::assertStringNotContainsString('abc123', (string) $log->getMessage());
+        self::assertStringNotContainsString('legacy123', (string) $log->getMessage());
         self::assertStringContainsString('password=***', (string) $log->getMessage());
         self::assertStringContainsString('token=***', (string) $log->getMessage());
     }

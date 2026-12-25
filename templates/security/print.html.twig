@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Wiederherstellungscodes · DynDNS{% endblock %}
+{% block body %}
+    <section class="panel recovery-sheet">
+        <h1>DynDNS · Wiederherstellungscodes</h1>
+        <p>{{ app.request.host }} · {{ 'now'|date('d.m.Y H:i', 'Europe/Berlin') }}</p>
+        <p>Jede Zeile gilt einmal. Streiche verbrauchte Codes durch. Bewahre den Ausdruck getrennt vom Passwort und deinen Geräten auf.</p>
+        <ol>{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ol>
+        <p>Öffne über das VPN die Anmeldung und wähle „Konto wiederherstellen“. Du brauchst zusätzlich dein Passwort oder deinen Passkey.</p>
+        <div class="screen-only">
+            <p class="flash flash-warning">Nur jetzt sichtbar. Alle früheren Ausdrucke sind ungültig.</p>
+            <div class="action-row">
+                <button class="btn btn-primary" type="button" data-print>Codes drucken</button>
+                <a class="btn" href="{{ path('app_account') }}">Zurück zur Sicherheit</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

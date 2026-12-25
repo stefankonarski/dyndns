@@ -23,3 +23,7 @@ services:
     App\Service\HetznerDnsClient:
         arguments:
             $apiToken: '%hetzner_dns_api_token%'
+
+    App\Security\AppCodeProvider:
+        tags:
+            - { name: scheb_two_factor.provider, alias: authenticator }

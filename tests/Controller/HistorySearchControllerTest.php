@@ -40,6 +40,6 @@ class HistorySearchControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         self::assertSelectorTextContains('h1', 'IP-Historie suchen');
-        self::assertCount(2, $crawler->filter('form'));
+        self::assertCount(2, $crawler->filter('main form'));
     }
 }

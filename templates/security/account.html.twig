@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+{% block title %}Sicherheit · DynDNS{% endblock %}
+{% macro confirm(enabled) %}
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('account') }}">
+    <label>Aktuelles Passwort
+        <input type="password" name="password" autocomplete="current-password" required>
+    </label>
+    {% if enabled %}
+        <label>Neuer Code der Authenticator-App
+            <input name="_otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        </label>
+    {% endif %}
+{% endmacro %}
+{% block body %}
+    <h1>Sicherheit</h1>
+    <p class="muted">{{ app.user.userIdentifier }}</p>
+    <section class="panel">
+        <h2>Anmeldemethode</h2>
+        <p>Die Auswahl gilt für dein Konto auf allen Domains. Zur Bestätigung von Sicherheitsänderungen brauchst du weiterhin dein Passwort.</p>
+        {% if not localKeyCount %}
+            <p class="muted">Für „Nur Passkey“ musst du zuerst einen Passkey auf {{ app.request.host }} hinzufügen.</p>
+        {% else %}
+            <p class="muted">Mit „Nur Passkey“ kannst du dich ausschließlich auf Domains mit einem hinterlegten Passkey anmelden.</p>
+        {% endif %}
+        <form method="post" class="form-grid">
+            <label for="login-method">Anmelden mit</label>
+            <select id="login-method" name="method">
+                <option value="both" {{ method == 'both' ? 'selected' }}>Passwort oder Passkey</option>
+                <option value="password" {{ method == 'password' ? 'selected' }}>Nur Passwort</option>
+                <option value="passkey" {{ method == 'passkey' ? 'selected' }} {{ not localKeyCount ? 'disabled' }}>Nur Passkey</option>
+            </select>
+            {{ _self.confirm(enabled) }}
+            <button type="submit" class="btn btn-primary" name="action" value="login_method">Anmeldemethode speichern</button>
+        </form>
+    </section>
+    <div class="grid security-grid">
+        <section class="panel">
+            <h2>Authenticator-App</h2>
+            <p class="badge {{ enabled ? 'ok' : '' }}">{{ enabled ? 'Aktiv' : 'Nicht aktiviert' }}</p>
+            <p>Bei aktivierter Zwei-Faktor-Anmeldung brauchst du nach Passwort oder Passkey zusätzlich einen sechsstelligen App-Code.</p>
+            {% if qr %}
+                <p>Scanne den QR-Code mit deiner Authenticator-App. Die Einrichtung ist 10 Minuten gültig.</p>
+                <img class="totp-qr" src="{{ qr }}" alt="QR-Code für die Authenticator-App">
+                <details><summary>Schlüssel manuell eingeben</summary><code id="totp-secret">{{ secret }}</code></details>
+                <p>Bewahre den Schlüssel geschützt als Sicherung auf. Nach der Aktivierung ist er hier nicht mehr sichtbar.</p>
+            {% endif %}
+            <form method="post" class="form-grid">
+                {% if enabled or qr %}
+                    {{ _self.confirm(true) }}
+                    {% if enabled %}
+                        <button class="btn btn-danger" name="action" value="disable">Authenticator deaktivieren</button>
+                    {% else %}
+                        <button class="btn btn-primary" name="action" value="enable">Authenticator aktivieren</button>
+                        <button class="btn" formnovalidate name="action" value="cancel">Abbrechen</button>
+                    {% endif %}
+                {% else %}
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('account') }}">
+                    <button class="btn btn-primary" name="action" value="start">Authenticator einrichten</button>
+                {% endif %}
+            </form>
+        </section>
+        <section class="panel">
+            <h2>Passkeys</h2>
+            <p>Melde dich auf <strong>{{ app.request.host }}</strong> mit deinem Gerät statt mit einem Passwort an. Für eine andere Domain brauchst du einen eigenen Passkey.</p>
+            {% if localKeyCount == 1 %}
+                <p class="flash flash-warning">Für diese Domain ist nur ein Passkey hinterlegt. Richte auf einem unabhängigen Gerät einen zweiten ein und teste ihn vor dem Gerätewechsel.</p>
+            {% endif %}
+            {% for key in passkeys %}
+                <details>
+                    <summary>{{ key.label ?: 'Passkey ' ~ key.id|slice(0, 6) }} · {{ key.host }}</summary>
+                    <p>Erstellt {{ key.createdAt|date('d.m.Y H:i', 'Europe/Berlin') }} · Zuletzt verwendet {{ key.lastUsed ? key.lastUsed|date('d.m.Y H:i', 'Europe/Berlin') : 'noch nicht erfasst' }}</p>
+                    <form method="post" class="form-grid">
+                        <label>Name <input name="label" maxlength="60" value="{{ key.label }}" required></label>
+                        {{ _self.confirm(enabled) }}
+                        <input type="hidden" name="id" value="{{ key.id }}">
+                        <button class="btn" name="action" value="rename">Passkey umbenennen</button>
+                    </form>
+                    {% if method == 'passkey' and key.host == app.request.host and localKeyCount == 1 %}
+                    <p>Aktiviere die Passwortanmeldung oder füge einen weiteren Passkey hinzu, bevor du diesen entfernst.</p>
+                    {% else %}
+                    <form method="post" class="form-grid">
+                        {{ _self.confirm(enabled) }}
+                        <input type="hidden" name="id" value="{{ key.id }}">
+                        <button class="btn btn-danger" name="action" value="remove">Passkey entfernen</button>
+                    </form>
+                    {% endif %}
+                </details>
+            {% else %}
+                <p class="muted">Noch kein Passkey hinterlegt.</p>
+            {% endfor %}
+            <form method="post" class="form-grid" data-passkey="create" data-options="{{ path('app_register_options') }}">
+                {{ _self.confirm(enabled) }}
+                <label>Name des Passkeys <input name="label" maxlength="60" placeholder="z. B. USB-Schlüssel"></label>
+                <input type="hidden" name="action" value="register">
+                <input type="hidden" name="credential">
+                <button class="btn btn-primary" type="submit">{{ localKeyCount == 1 ? 'Zweiten Passkey hinzufügen' : 'Passkey hinzufügen' }}</button>
+                <span role="alert"></span>
+            </form>
+        </section>
+    </div>
+    <section class="panel">
+        <h2>Wiederherstellungscodes</h2>
+        <p class="{{ remaining < 3 ? 'flash flash-warning' : 'muted' }}">
+            {{ remaining }} von 10 Codes verfügbar.
+            {% if remaining < 3 %}Erstelle einen neuen Ausdruck und bewahre ihn getrennt von deinen Geräten auf.{% endif %}
+        </p>
+        <details>
+            <summary>Codes erstellen und ausdrucken</summary>
+            <p>Die zehn neuen Codes werden nur einmal angezeigt. Alle bisherigen Codes werden ungültig. Andere Sitzungen werden beendet.</p>
+            <form method="post" class="form-grid" data-confirm="Neue Codes erstellen und bisherige Codes ungültig machen?">
+                {{ _self.confirm(enabled) }}
+                <button class="btn btn-primary" name="action" value="codes">Zehn neue Codes erstellen</button>
+            </form>
+        </details>
+    </section>
+    <section class="panel">
+        <h2>Aktive Sitzungen</h2>
+        <p>Nach 30 Minuten ohne Aktivität wirst du automatisch abgemeldet. Zeiten in Ortszeit Berlin.</p>
+        {% for session in sessions %}
+            <div class="session-row">
+                <strong>{{ session.ip }}</strong> · {{ session.last_seen|date('d.m.Y H:i', 'Europe/Berlin') }}
+                <p class="muted">{{ session.browser }}</p>
+                {% if session.id == current %}
+                    <span class="badge ok">Diese Sitzung</span>
+                {% else %}
+                    <details>
+                        <summary>Sitzung beenden</summary>
+                        <form method="post" class="form-grid">
+                            {{ _self.confirm(enabled) }}
+                            <input type="hidden" name="id" value="{{ session.id }}">
+                            <button class="btn btn-danger" name="action" value="revoke">Sitzung jetzt beenden</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </section>
+    <section class="panel">
+        <h2>Sicherheitsprotokoll</h2>
+        <p class="muted">Die letzten 50 Ereignisse, einschließlich fehlgeschlagener Anmeldeversuche ohne Kontozuordnung.</p>
+        <table class="table">
+            <thead><tr><th>Zeit (Berlin)</th><th>Ereignis</th><th>Quelle</th></tr></thead>
+            <tbody>{% for entry in history %}
+                <tr><td>{{ entry.created|date('d.m.Y H:i:s', 'Europe/Berlin') }}</td><td>{{ entry.message }}</td><td>{{ entry.ip }}</td></tr>
+            {% endfor %}</tbody>
+        </table>
+    </section>
+{% endblock %}
