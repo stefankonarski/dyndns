@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.1.1 · 2026-12-31
+
+### Maintenance and build fixes
+
+- Update the passkey library to WebAuthn 6.0.0 and the QR code library to 6.4.1.
+- Fix the webpack CLI version conflict by letting Symfony Webpack Encore select a compatible CLI. The lockfile now pins webpack 5.114.4 and webpack-cli 7.3.4.
+- Refresh the PHP 8.6 Apache image digest and update PHPUnit to 13.5.7.
+- Keep Composer constraints stable during dependency updates and require passing CI checks for automatic Renovate merges.
+
+### Upgrading from v1.1.0
+
+Rebuild and restart the container using your existing configuration. This release requires no database migration or changes to DNS settings.
+
 ## v1.1.0 · 2026-12-25
 
 ### Admin sign-in and recovery

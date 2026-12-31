@@ -1,6 +1,6 @@
 # DynDNS für FRITZ!Box und Hetzner DNS
 
-[English](README.md) · [WireGuard am iPhone](README-VPN.md) · [Änderungen in v1.1.0](CHANGELOG.md) · [Lizenz](LICENSE)
+[English](README.md) · [WireGuard am iPhone](README-VPN.md) · [Änderungen in v1.1.1](CHANGELOG.md) · [Lizenz](LICENSE)
 
 Dieser selbst gehostete Dienst aktualisiert A- und AAAA-Einträge bei Hetzner, wenn die FRITZ!Box eine neue öffentliche IP-Adresse meldet. Im deutschsprachigen Admin-Bereich kannst du die DNS-Zone konfigurieren, Updates prüfen und nachvollziehen, welche IP zu einem Zeitpunkt oder in einem Zeitraum gültig war.
 

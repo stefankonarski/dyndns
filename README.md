@@ -1,6 +1,6 @@
 # DynDNS for FRITZ!Box and Hetzner DNS
 
-[Deutsch](README.de.md) · [What's new in v1.1.0](CHANGELOG.md) · [License](LICENSE)
+[Deutsch](README.de.md) · [What's new in v1.1.1](CHANGELOG.md) · [License](LICENSE)
 
 This self-hosted service updates Hetzner DNS A and AAAA records when your FRITZ!Box reports a new public IP address. Use the German-language admin UI to configure your DNS zone, review update requests and look up which IP address was active at a given time or across an interval.
 
