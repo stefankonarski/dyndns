@@ -4,5 +4,14 @@
     "local>infra/infra-renovate",
     "local>infra/infra-renovate:docker",
     "local>infra/infra-renovate:symfony"
+  ],
+  "lockFileMaintenance": {
+    "ignoreTests": false
+  },
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "ignoreTests": false
+    }
   ]
 }

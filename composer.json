@@ -31,7 +31,7 @@
         "symfony/validator": "8.2.*",
         "symfony/webpack-encore-bundle": "^2.4.3",
         "symfony/yaml": "8.2.*",
-        "web-auth/webauthn-lib": "^5.4"
+        "web-auth/webauthn-lib": "^6.0"
     },
     "config": {
         "allow-plugins": {
@@ -39,7 +39,6 @@
             "symfony/flex": true,
             "symfony/runtime": true
         },
-        "bump-after-update": true,
         "sort-packages": true
     },
     "autoload": {
