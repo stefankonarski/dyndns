@@ -2048,16 +2048,16 @@
         },
         {
             "name": "scheb/2fa-bundle",
-            "version": "v8.11.0",
+            "version": "v8.11.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/scheb/2fa-bundle.git",
-                "reference": "ebccdad3056c1aee05bbc2435fcc9ca0e4c719e7"
+                "reference": "df73fb03000df3fb195b3f8957c7a7f7a913782c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/scheb/2fa-bundle/zipball/ebccdad3056c1aee05bbc2435fcc9ca0e4c719e7",
-                "reference": "ebccdad3056c1aee05bbc2435fcc9ca0e4c719e7",
+                "url": "https://api.github.com/repos/scheb/2fa-bundle/zipball/df73fb03000df3fb195b3f8957c7a7f7a913782c",
+                "reference": "df73fb03000df3fb195b3f8957c7a7f7a913782c",
                 "shasum": ""
             },
             "require": {
@@ -2109,7 +2109,7 @@
                 "two-step"
             ],
             "support": {
-                "source": "https://github.com/scheb/2fa-bundle/tree/v8.11.0"
+                "source": "https://github.com/scheb/2fa-bundle/tree/v8.11.1"
             },
             "funding": [
                 {
@@ -2117,8 +2117,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-20T15:53:59+00:00",
-            "published-time": "2026-12-20T16:10:50+00:00"
+            "time": "2027-01-02T11:40:11+00:00",
+            "published-time": "2027-01-02T11:44:54+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",
