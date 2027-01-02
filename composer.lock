@@ -1312,16 +1312,16 @@
         },
         {
             "name": "endroid/qr-code",
-            "version": "6.4.3",
+            "version": "6.4.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/endroid/qr-code.git",
-                "reference": "53cc4d532f954c9bf64885c0eda73993125a48c4"
+                "reference": "669921eff24488880384416ccab6f9248333c94e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/endroid/qr-code/zipball/53cc4d532f954c9bf64885c0eda73993125a48c4",
-                "reference": "53cc4d532f954c9bf64885c0eda73993125a48c4",
+                "url": "https://api.github.com/repos/endroid/qr-code/zipball/669921eff24488880384416ccab6f9248333c94e",
+                "reference": "669921eff24488880384416ccab6f9248333c94e",
                 "shasum": ""
             },
             "require": {
@@ -1372,7 +1372,7 @@
             ],
             "support": {
                 "issues": "https://github.com/endroid/qr-code/issues",
-                "source": "https://github.com/endroid/qr-code/tree/6.4.3"
+                "source": "https://github.com/endroid/qr-code/tree/6.4.4"
             },
             "funding": [
                 {
@@ -1380,8 +1380,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2027-01-01T10:21:57+00:00",
-            "published-time": "2027-01-01T10:22:05+00:00"
+            "time": "2027-01-01T19:07:43+00:00",
+            "published-time": "2027-01-01T19:14:27+00:00"
         },
         {
             "name": "monolog/monolog",
