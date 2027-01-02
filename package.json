@@ -2,7 +2,7 @@
     "devDependencies": {
         "@babel/core": "8.1.9",
         "@babel/preset-env": "8.1.5",
-        "@symfony/webpack-encore": "7.2.1",
+        "@symfony/webpack-encore": "7.3.0",
         "core-js": "3.52.0",
         "regenerator-runtime": "0.14.1",
         "webpack": "5.114.5",
